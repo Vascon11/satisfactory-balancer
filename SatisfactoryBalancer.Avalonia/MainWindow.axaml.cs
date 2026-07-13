@@ -26,18 +26,23 @@ public partial class MainWindow : Window
 
         try
         {
-            var flows = ParseFlows(FlowsBox.Text, n);
-            var network = BalancerGenerator.Generate(n, m, flows);
+            var flows = ParseFlows(FlowsBox.Text, n, "entradas");
+            var outFlows = ParseFlows(OutFlowsBox.Text, m, "saídas");
+            var network = BalancerGenerator.Generate(n, m, flows, outFlows);
             GraphCanvas.SetNetwork(network);
 
             var totalIn = (flows ?? [FlowFraction.One * n])
                 .Aggregate(FlowFraction.Zero, (acc, f) => acc + f);
             var perOutput = new FlowFraction(totalIn.Numerator, totalIn.Denominator * m);
 
+            var outText = outFlows is null
+                ? $"Fluxo/saída {perOutput} ({perOutput.ToDouble():F3})"
+                : $"Saídas: {string.Join(", ", outFlows)}";
+
             StatsText.Text =
                 $"IN {network.Inputs}  OUT {network.Outputs}  " +
                 $"Split {network.SplitterCount}  Merge {network.MergerCount}  " +
-                $"Fluxo/saída {perOutput} ({perOutput.ToDouble():F3})";
+                outText;
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException)
         {
@@ -48,18 +53,18 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Interpreta "60, 90" ou "7.5; 15" como fluxos por entrada.
+    /// Interpreta "60, 90" ou "7.5; 15" como lista de fluxos.
     /// Vazio/nulo retorna null (fluxos iguais). Decimais usam ponto.
     /// </summary>
-    private static List<FlowFraction>? ParseFlows(string? text, int inputs)
+    private static List<FlowFraction>? ParseFlows(string? text, int expected, string kind)
     {
         if (string.IsNullOrWhiteSpace(text))
             return null;
 
         var parts = text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (parts.Length != inputs)
+        if (parts.Length != expected)
             throw new FormatException(
-                $"Foram informados {parts.Length} fluxos, mas a rede tem {inputs} entradas.");
+                $"Foram informados {parts.Length} fluxos, mas a rede tem {expected} {kind}.");
 
         var flows = new List<FlowFraction>(parts.Length);
         foreach (var part in parts)

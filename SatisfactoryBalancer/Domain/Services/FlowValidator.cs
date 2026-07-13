@@ -11,19 +11,30 @@ public static class FlowValidator
     public static ValidationResult Validate(BalancerNetwork network, FlowFraction inputFlowPerBelt) =>
         Validate(network, Enumerable.Repeat(inputFlowPerBelt, network.Inputs).ToList());
 
+    public static ValidationResult Validate(BalancerNetwork network, IReadOnlyList<FlowFraction> inputFlows) =>
+        Validate(network, inputFlows, null);
+
     /// <summary>
     /// Valida a rede em regime estacionário com um fluxo específico por entrada:
     ///   1. Conservação em cada splitter/merger (soma das entradas == soma das saídas)
-    ///   2. Cada terminal de saída recebe exatamente (Σ fluxos de entrada) / M
+    ///   2. Cada terminal de saída recebe o esperado: outputFlows[o] se informado,
+    ///      senão (Σ fluxos de entrada) / M
     ///
     /// A checagem é puramente local por nó, então redes com ciclos (loopback)
     /// são validadas normalmente — as arestas já carregam o fluxo estacionário.
     /// </summary>
-    public static ValidationResult Validate(BalancerNetwork network, IReadOnlyList<FlowFraction> inputFlows)
+    public static ValidationResult Validate(
+        BalancerNetwork network,
+        IReadOnlyList<FlowFraction> inputFlows,
+        IReadOnlyList<FlowFraction>? outputFlows)
     {
         if (inputFlows.Count != network.Inputs)
             return new ValidationResult(false,
                 $"Esperados {network.Inputs} fluxos de entrada, recebidos {inputFlows.Count}.");
+
+        if (outputFlows is not null && outputFlows.Count != network.Outputs)
+            return new ValidationResult(false,
+                $"Esperados {network.Outputs} fluxos de saída, recebidos {outputFlows.Count}.");
 
         var totalInput = inputFlows.Aggregate(FlowFraction.Zero, (acc, f) => acc + f);
         var expectedPerOutput = new FlowFraction(
@@ -52,10 +63,11 @@ public static class FlowValidator
                     break;
 
                 case OutputTerminal:
+                    var expected = outputFlows?[outputIndex] ?? expectedPerOutput;
                     outputIndex++;
-                    if (inFlow != expectedPerOutput)
+                    if (inFlow != expected)
                         return new ValidationResult(false,
-                            $"Saída {node} recebe {inFlow}, esperado {expectedPerOutput}.");
+                            $"Saída {node} recebe {inFlow}, esperado {expected}.");
                     break;
 
                 default:
@@ -71,7 +83,8 @@ public static class FlowValidator
                 $"Rede tem {inputIndex} entradas e {outputIndex} saídas materializadas, " +
                 $"esperado {network.Inputs}×{network.Outputs}.");
 
-        return new ValidationResult(true,
-            $"Rede válida. Cada saída recebe {expectedPerOutput}.");
+        return new ValidationResult(true, outputFlows is null
+            ? $"Rede válida. Cada saída recebe {expectedPerOutput}."
+            : $"Rede válida. Saídas: {string.Join(", ", outputFlows)}.");
     }
 }
