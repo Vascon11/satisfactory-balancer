@@ -170,7 +170,7 @@
                         Background="#1e293b" CornerRadius="8"
                         Padding="10,6" Margin="0,0,0,8">
                     <TextBlock Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"
-                               Text="1 quadrado = 1m &#8226; clique posiciona &#8226; arraste move &#8226; R gira &#8226; Del apaga &#8226; roda = zoom &#8226; &#9679; verde = entrada &#8226; &#9679; vermelho = sa&#237;da &#8226; Esteira: clique nos pontos (im&#227; nas portas), bot&#227;o direito finaliza, Esc cancela"/>
+                               Text="1 quadrado = 1m &#8226; clique posiciona &#8226; arraste move &#8226; R gira &#8226; Del apaga &#8226; roda = zoom &#8226; &#9679; verde = entrada &#8226; &#9679; vermelho = sa&#237;da &#8226; Esteira: clique nos pontos &#8212; clicar numa porta (anel &#226;mbar) conecta e finaliza; bot&#227;o direito tamb&#233;m finaliza, Esc cancela"/>
                 </Border>
 
                 <controls:PlantCanvas x:Name="PlantGrid"/>

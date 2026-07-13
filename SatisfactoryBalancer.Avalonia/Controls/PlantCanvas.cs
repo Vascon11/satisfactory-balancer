@@ -42,14 +42,14 @@ public class PlantCanvas : Control
     private const double ZoomMin = 0.15;
     private const double ZoomMax = 8.0;
 
-    // ── Paleta (quadriculado claro "papel milimetrado") ─────────────────────
-    private static readonly IBrush BgBrush = new SolidColorBrush(Color.FromRgb(248, 250, 252));
-    private static readonly IBrush CellAltBrush = new SolidColorBrush(Color.FromRgb(233, 236, 241));
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromRgb(209, 213, 219)), 1);
-    private static readonly IPen Grid10Pen = new Pen(new SolidColorBrush(Color.FromRgb(148, 163, 184)), 1.6);
+    // ── Paleta (quadriculado escuro, combinando com o tema do app) ──────────
+    private static readonly IBrush BgBrush = new SolidColorBrush(Color.FromRgb(15, 23, 42));
+    private static readonly IBrush CellAltBrush = new SolidColorBrush(Color.FromRgb(21, 31, 53));
+    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromRgb(30, 41, 59)), 1);
+    private static readonly IPen Grid10Pen = new Pen(new SolidColorBrush(Color.FromRgb(51, 65, 85)), 1.6);
 
     private static readonly IBrush MachineBrush = new SolidColorBrush(Color.FromRgb(71, 85, 105));
-    private static readonly IPen MachinePen = new Pen(new SolidColorBrush(Color.FromRgb(30, 41, 59)), 2);
+    private static readonly IPen MachinePen = new Pen(new SolidColorBrush(Color.FromRgb(15, 23, 42)), 2);
     private static readonly IPen SelectedPen = new Pen(new SolidColorBrush(Color.FromRgb(245, 158, 11)), 3);
     private static readonly IBrush InputBrush = new SolidColorBrush(Color.FromRgb(34, 197, 94));
     private static readonly IBrush OutputBrush = new SolidColorBrush(Color.FromRgb(239, 68, 68));
@@ -69,6 +69,9 @@ public class PlantCanvas : Control
         { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round, DashStyle = new DashStyle([1.4, 1], 0) };
 
     private static readonly IBrush BeltArrowBrush = new SolidColorBrush(Color.FromRgb(51, 65, 85));
+
+    private static readonly IPen SnapRingPen = new Pen(
+        new SolidColorBrush(Color.FromRgb(245, 158, 11)), 2.5);
 
     public event Action? Changed;
     public int MachineCount => _machines.Count;
@@ -185,20 +188,22 @@ public class PlantCanvas : Control
 
     /// <summary>
     /// Snap do ponto (em metros): gruda no centro de uma porta próxima
-    /// (imã de 1,2m), senão arredonda pra célula inteira da grade.
+    /// (imã de 1,5m), senão arredonda pra célula inteira da grade.
+    /// IsPort indica se o imã pegou uma porta — usado para finalizar a
+    /// esteira automaticamente ao clicar nela.
     /// </summary>
-    private Point SnapBeltPoint(Point worldMeters)
+    private (Point Point, bool IsPort) SnapBeltPoint(Point worldMeters)
     {
         foreach (var m in _machines)
             foreach (var (_, px, py, pw, ph, _) in m.PortRects())
             {
                 var center = new Point(px + pw / 2, py + ph / 2);
-                if (Math.Abs(center.X - worldMeters.X) <= 1.2 &&
-                    Math.Abs(center.Y - worldMeters.Y) <= 1.2)
-                    return center;
+                if (Math.Abs(center.X - worldMeters.X) <= 1.5 &&
+                    Math.Abs(center.Y - worldMeters.Y) <= 1.5)
+                    return (center, true);
             }
 
-        return new Point(Math.Round(worldMeters.X), Math.Round(worldMeters.Y));
+        return (new Point(Math.Round(worldMeters.X), Math.Round(worldMeters.Y)), false);
     }
 
     private void AddBeltDraftPoint(Point snapped)
@@ -275,7 +280,11 @@ public class PlantCanvas : Control
 
         if (_beltMode && props.IsLeftButtonPressed)
         {
-            AddBeltDraftPoint(SnapBeltPoint(new Point(world.X / CellPx, world.Y / CellPx)));
+            var (snapped, isPort) = SnapBeltPoint(new Point(world.X / CellPx, world.Y / CellPx));
+            AddBeltDraftPoint(snapped);
+            // Clicar numa porta com traço em andamento finaliza a esteira
+            if (isPort && _beltDraft is { Count: >= 2 })
+                FinishBeltDraft();
             InvalidateVisual();
             return;
         }
@@ -345,7 +354,7 @@ public class PlantCanvas : Control
                 _panAtDragStart.Y + screen.Y - _dragStart.Y);
         }
 
-        if (_isPanning || _placing is not null || (_beltMode && _beltDraft is not null))
+        if (_isPanning || _placing is not null || _beltMode)
             InvalidateVisual();
     }
 
@@ -468,22 +477,29 @@ public class PlantCanvas : Control
 
     private void DrawBeltDraft(DrawingContext ctx)
     {
-        if (!_beltMode || _beltDraft is null || _beltDraft.Count == 0) return;
+        if (!_beltMode || _mouseWorld is null) return;
 
-        var pts = new List<Point>(_beltDraft);
-        if (_mouseWorld is not null)
+        var (snapped, isPort) = SnapBeltPoint(
+            new Point(_mouseWorld.Value.X / CellPx, _mouseWorld.Value.Y / CellPx));
+
+        if (_beltDraft is { Count: > 0 })
         {
             // Prévia até o mouse, com o mesmo L ortogonal do clique
-            var snapped = SnapBeltPoint(new Point(_mouseWorld.Value.X / CellPx, _mouseWorld.Value.Y / CellPx));
+            var pts = new List<Point>(_beltDraft);
             var last = pts[^1];
             if (snapped.X != last.X && snapped.Y != last.Y)
                 pts.Add(new Point(snapped.X, last.Y));
             if (snapped != last)
                 pts.Add(snapped);
+
+            if (pts.Count >= 2)
+                ctx.DrawGeometry(null, BeltDraftPen, BuildPolyline(pts));
         }
 
-        if (pts.Count >= 2)
-            ctx.DrawGeometry(null, BeltDraftPen, BuildPolyline(pts));
+        // Anel âmbar quando o imã pegou uma porta (clicar conecta/finaliza)
+        if (isPort)
+            ctx.DrawEllipse(null, SnapRingPen,
+                new Point(snapped.X * CellPx, snapped.Y * CellPx), CellPx * 0.9, CellPx * 0.9);
     }
 
     private static StreamGeometry BuildPolyline(IReadOnlyList<Point> pointsMeters)
