@@ -27,6 +27,13 @@ public class BalancerCanvas : Control
     private static readonly IPen EdgePen =
         new Pen(new SolidColorBrush(Color.FromRgb(148, 163, 184)), 1.5);
 
+    // Arestas de loopback (realimentação): tracejadas e âmbar para destacar o ciclo
+    private static readonly IPen LoopbackPen =
+        new Pen(new SolidColorBrush(Color.FromRgb(245, 158, 11)), 1.5)
+        {
+            DashStyle = new DashStyle([4, 3], 0)
+        };
+
     private static readonly Dictionary<string, IBrush> NodeBrushes = new()
     {
         ["green"]  = new SolidColorBrush(Color.FromRgb(34,  197, 94)),
@@ -173,7 +180,7 @@ public class BalancerCanvas : Control
                     new Point(edge.X2, edge.Y2));
             }
 
-            ctx.DrawGeometry(null, EdgePen, geo);
+            ctx.DrawGeometry(null, edge.IsLoopback ? LoopbackPen : EdgePen, geo);
             DrawArrow(ctx, new Point(cx2, edge.Y2), new Point(edge.X2, edge.Y2));
         }
     }

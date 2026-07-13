@@ -3,22 +3,13 @@ namespace SatisfactoryBalancer.Domain.Algorithms;
 public static class LcmExpander
 {
     /// <summary>
-    /// Calcula o menor K múltiplo de LCM(N,M) tal que K/N seja da forma 2^a×3^b.
+    /// Calcula o menor K tal que K/N e K/M sejam inteiros: K = LCM(N,M).
     ///
-    /// A constraint real do algoritmo é apenas que K/N seja fatorável em 2s e 3s
-    /// (árvore de splitters). K/M pode ser qualquer inteiro — qualquer merge count
-    /// é construível com árvore de mergers 2→1 e 3→1.
+    /// K/N não precisa ser da forma 2^a×3^b: o SplitTreeBuilder cobre qualquer
+    /// contagem via loopback. K/M pode ser qualquer inteiro — qualquer merge
+    /// count é construível com árvore de mergers 2→1 e 3→1.
     /// </summary>
-    public static int FindMinimalK(int n, int m)
-    {
-        var lcm = Lcm(n, m);
-        for (int t = 1; t <= 10_000; t++)
-        {
-            var k = lcm * t;
-            if (IsPowerOf2And3(k / n)) return k;
-        }
-        throw new InvalidOperationException($"Não foi possível encontrar K válido para {n}→{m}");
-    }
+    public static int FindMinimalK(int n, int m) => Lcm(n, m);
 
     /// <summary>
     /// Decompõe um número N em uma sequência de fatores 2 e 3.

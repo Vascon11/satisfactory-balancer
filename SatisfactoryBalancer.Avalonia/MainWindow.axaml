@@ -40,6 +40,16 @@
                                BorderBrush="#334155"
                                VerticalAlignment="Center" Margin="0,0,16,0"/>
 
+                <TextBlock Text="Fluxos" Foreground="#94a3b8" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,6,0"
+                           ToolTip.Tip="Fluxo de cada entrada, separado por v&#237;rgula (ex: 60, 90). Vazio = todas iguais."/>
+                <TextBox x:Name="FlowsBox"
+                         Watermark="ex: 60, 90 (opcional)"
+                         Width="180" Height="44" FontSize="14"
+                         Foreground="#f1f5f9" Background="#0f172a"
+                         BorderBrush="#334155"
+                         VerticalAlignment="Center" Margin="0,0,16,0"/>
+
                 <Button x:Name="GerarBtn" Content="Gerar"
                         FontWeight="SemiBold" FontSize="14"
                         Foreground="White" Background="#3b82f6"

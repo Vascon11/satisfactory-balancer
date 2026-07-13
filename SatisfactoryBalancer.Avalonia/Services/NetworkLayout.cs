@@ -11,7 +11,7 @@ public record NodePosition(
 public record EdgePath(
     string FromId, string ToId,
     double X1, double Y1, double X2, double Y2,
-    string FlowLabel);
+    string FlowLabel, bool IsLoopback = false);
 
 public class NetworkLayoutResult
 {
@@ -107,7 +107,7 @@ public static class NetworkLayoutService
             double x2 = tx;
             double y2 = ty + NodeH / 2;
 
-            return new EdgePath(e.From.Value, e.To.Value, x1, y1, x2, y2, e.Flow.ToString());
+            return new EdgePath(e.From.Value, e.To.Value, x1, y1, x2, y2, e.Flow.ToString(), e.IsLoopback);
         })
         .Where(e => e != null)
         .Select(e => e!)
@@ -130,7 +130,12 @@ public static class NetworkLayoutService
         var levels = new Dictionary<string, int>();
         var inDegree = network.Nodes.ToDictionary(n => n.Id.Value, _ => 0);
 
-        foreach (var e in network.Edges)
+        // Arestas de loopback criam ciclos — ficam de fora do nivelamento
+        // (Kahn nunca zeraria o in-degree dos nós do ciclo). Elas ainda são
+        // desenhadas normalmente, só não influenciam a posição dos nós.
+        var dagEdges = network.Edges.Where(e => !e.IsLoopback).ToList();
+
+        foreach (var e in dagEdges)
             if (inDegree.ContainsKey(e.To.Value))
                 inDegree[e.To.Value]++;
 
@@ -140,7 +145,7 @@ public static class NetworkLayoutService
         while (queue.Count > 0)
         {
             var id = queue.Dequeue();
-            foreach (var e in network.Edges.Where(e => e.From.Value == id))
+            foreach (var e in dagEdges.Where(e => e.From.Value == id))
             {
                 int newLevel = (levels.TryGetValue(id, out var l) ? l : 0) + 1;
                 if (!levels.TryGetValue(e.To.Value, out var cur) || newLevel > cur)
