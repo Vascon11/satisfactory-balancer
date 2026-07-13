@@ -21,11 +21,20 @@ public partial class MainWindow : Window
     private void OnAddConstrutor(object? sender, RoutedEventArgs e) =>
         PlantGrid.StartPlacement(Plant.MachineSpec.Construtor);
 
+    private void OnAddDivisor(object? sender, RoutedEventArgs e) =>
+        PlantGrid.StartPlacement(Plant.MachineSpec.Divisor);
+
+    private void OnAddJuncao(object? sender, RoutedEventArgs e) =>
+        PlantGrid.StartPlacement(Plant.MachineSpec.Juncao);
+
+    private void OnEsteira(object? sender, RoutedEventArgs e) =>
+        PlantGrid.StartBeltDrawing();
+
     private void OnLimparPlanta(object? sender, RoutedEventArgs e) =>
         PlantGrid.Clear();
 
     private void UpdatePlantStats() =>
-        PlantStats.Text = $"{PlantGrid.MachineCount} máquina(s)";
+        PlantStats.Text = $"{PlantGrid.MachineCount} máquina(s) • {PlantGrid.BeltCount} esteira(s)";
 
     private void Generate()
     {

@@ -28,6 +28,41 @@ public record MachineSpec(string Name, int Width, int Height, IReadOnlyList<Port
             new PortSpec(PortKind.Input, Side.Bottom, 3, 2),
             new PortSpec(PortKind.Output, Side.Top, 3, 2),
         ]);
+
+    /// <summary>
+    /// Divisor de esteira (splitter): 4×4m, 1 entrada embaixo e 3 saídas
+    /// (cima, esquerda e direita), como no jogo.
+    /// </summary>
+    public static readonly MachineSpec Divisor = new(
+        "Divisor", 4, 4,
+        [
+            new PortSpec(PortKind.Input, Side.Bottom, 1, 2),
+            new PortSpec(PortKind.Output, Side.Top, 1, 2),
+            new PortSpec(PortKind.Output, Side.Left, 1, 2),
+            new PortSpec(PortKind.Output, Side.Right, 1, 2),
+        ]);
+
+    /// <summary>
+    /// Junção de esteira (merger): 4×4m, 3 entradas (baixo, esquerda e
+    /// direita) e 1 saída em cima.
+    /// </summary>
+    public static readonly MachineSpec Juncao = new(
+        "Junção", 4, 4,
+        [
+            new PortSpec(PortKind.Input, Side.Bottom, 1, 2),
+            new PortSpec(PortKind.Input, Side.Left, 1, 2),
+            new PortSpec(PortKind.Input, Side.Right, 1, 2),
+            new PortSpec(PortKind.Output, Side.Top, 1, 2),
+        ]);
+}
+
+/// <summary>
+/// Esteira desenhada na planta: sequência de vértices em metros formando
+/// segmentos ortogonais. O sentido do fluxo segue a ordem dos pontos.
+/// </summary>
+public class Belt
+{
+    public required List<global::Avalonia.Point> Points { get; init; }
 }
 
 /// <summary>

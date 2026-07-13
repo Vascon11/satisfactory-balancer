@@ -24,6 +24,12 @@ public class PlantCanvas : Control
     private int _placingRotation;
     private Point? _mouseWorld; // posição do mouse em px do mundo
 
+    // Esteiras: modo de desenho ponto-a-ponto com snap em grade e portas
+    private readonly List<Belt> _belts = [];
+    private Belt? _selectedBelt;
+    private bool _beltMode;
+    private List<Point>? _beltDraft; // vértices em metros da esteira em desenho
+
     // Transform (zoom/pan) e estados de arrasto
     private double _zoom = 1.0;
     private Point _pan = new(60, 60);
@@ -50,9 +56,25 @@ public class PlantCanvas : Control
     private static readonly IBrush GhostOkBrush = new SolidColorBrush(Color.FromArgb(110, 71, 85, 105));
     private static readonly IBrush GhostBadBrush = new SolidColorBrush(Color.FromArgb(110, 239, 68, 68));
 
+    private static IPen BeltBorderPen(bool selected) => new Pen(
+        new SolidColorBrush(selected ? Color.FromRgb(245, 158, 11) : Color.FromRgb(71, 85, 105)),
+        CellPx * 0.85) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+
+    private static readonly IPen BeltInnerPen = new Pen(
+        new SolidColorBrush(Color.FromRgb(203, 213, 225)), CellPx * 0.5)
+        { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+
+    private static readonly IPen BeltDraftPen = new Pen(
+        new SolidColorBrush(Color.FromArgb(180, 59, 130, 246)), CellPx * 0.5)
+        { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round, DashStyle = new DashStyle([1.4, 1], 0) };
+
+    private static readonly IBrush BeltArrowBrush = new SolidColorBrush(Color.FromRgb(51, 65, 85));
+
     public event Action? Changed;
     public int MachineCount => _machines.Count;
+    public int BeltCount => _belts.Count;
     public bool IsPlacing => _placing is not null;
+    public bool IsBeltMode => _beltMode;
 
     public PlantCanvas()
     {
@@ -67,6 +89,8 @@ public class PlantCanvas : Control
         _placing = spec;
         _placingRotation = 0;
         _selected = null;
+        _beltMode = false;
+        _beltDraft = null;
         Focus();
         InvalidateVisual();
     }
@@ -77,11 +101,28 @@ public class PlantCanvas : Control
         InvalidateVisual();
     }
 
+    /// <summary>Entra no modo de desenho de esteira (clique nos pontos,
+    /// botão direito finaliza, Esc cancela).</summary>
+    public void StartBeltDrawing()
+    {
+        _beltMode = true;
+        _beltDraft = null;
+        _placing = null;
+        _selected = null;
+        _selectedBelt = null;
+        Focus();
+        InvalidateVisual();
+    }
+
     public void Clear()
     {
         _machines.Clear();
+        _belts.Clear();
         _selected = null;
+        _selectedBelt = null;
         _placing = null;
+        _beltMode = false;
+        _beltDraft = null;
         Changed?.Invoke();
         InvalidateVisual();
     }
@@ -96,6 +137,28 @@ public class PlantCanvas : Control
         Changed?.Invoke();
         InvalidateVisual();
         return true;
+    }
+
+    /// <summary>Adiciona uma esteira diretamente (usado por testes/render headless).
+    /// Pontos em metros; segmentos diagonais são quebrados em L.</summary>
+    public void AddBelt(IEnumerable<Point> pointsMeters)
+    {
+        var pts = new List<Point>();
+        foreach (var p in pointsMeters)
+        {
+            if (pts.Count > 0)
+            {
+                var last = pts[^1];
+                if (p == last) continue;
+                if (p.X != last.X && p.Y != last.Y)
+                    pts.Add(new Point(p.X, last.Y));
+            }
+            pts.Add(p);
+        }
+        if (pts.Count < 2) return;
+        _belts.Add(new Belt { Points = pts });
+        Changed?.Invoke();
+        InvalidateVisual();
     }
 
     // ── Conversões de coordenadas ────────────────────────────────────────────
@@ -120,6 +183,71 @@ public class PlantCanvas : Control
         return null;
     }
 
+    /// <summary>
+    /// Snap do ponto (em metros): gruda no centro de uma porta próxima
+    /// (imã de 1,2m), senão arredonda pra célula inteira da grade.
+    /// </summary>
+    private Point SnapBeltPoint(Point worldMeters)
+    {
+        foreach (var m in _machines)
+            foreach (var (_, px, py, pw, ph, _) in m.PortRects())
+            {
+                var center = new Point(px + pw / 2, py + ph / 2);
+                if (Math.Abs(center.X - worldMeters.X) <= 1.2 &&
+                    Math.Abs(center.Y - worldMeters.Y) <= 1.2)
+                    return center;
+            }
+
+        return new Point(Math.Round(worldMeters.X), Math.Round(worldMeters.Y));
+    }
+
+    private void AddBeltDraftPoint(Point snapped)
+    {
+        _beltDraft ??= [];
+        if (_beltDraft.Count > 0)
+        {
+            var last = _beltDraft[^1];
+            if (snapped == last) return;
+            // Mantém tudo ortogonal: quebra diagonal em L (horizontal primeiro)
+            if (snapped.X != last.X && snapped.Y != last.Y)
+                _beltDraft.Add(new Point(snapped.X, last.Y));
+        }
+        _beltDraft.Add(snapped);
+    }
+
+    private void FinishBeltDraft()
+    {
+        if (_beltDraft is { Count: >= 2 })
+        {
+            _belts.Add(new Belt { Points = _beltDraft });
+            Changed?.Invoke();
+        }
+        _beltDraft = null;
+        InvalidateVisual();
+    }
+
+    private Belt? HitTestBelt(Point worldMeters)
+    {
+        for (int i = _belts.Count - 1; i >= 0; i--)
+        {
+            var pts = _belts[i].Points;
+            for (int s = 0; s < pts.Count - 1; s++)
+                if (DistanceToSegment(worldMeters, pts[s], pts[s + 1]) <= 0.6)
+                    return _belts[i];
+        }
+        return null;
+    }
+
+    private static double DistanceToSegment(Point p, Point a, Point b)
+    {
+        var ab = b - a;
+        double len2 = ab.X * ab.X + ab.Y * ab.Y;
+        if (len2 < 1e-9) return Math.Sqrt((p.X - a.X) * (p.X - a.X) + (p.Y - a.Y) * (p.Y - a.Y));
+        double t = Math.Clamp(((p.X - a.X) * ab.X + (p.Y - a.Y) * ab.Y) / len2, 0, 1);
+        double dx = p.X - (a.X + t * ab.X), dy = p.Y - (a.Y + t * ab.Y);
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+
     // ── Interação ────────────────────────────────────────────────────────────
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -132,12 +260,25 @@ public class PlantCanvas : Control
 
         if (props.IsRightButtonPressed)
         {
-            if (_placing is not null) CancelPlacement();
+            if (_beltMode)
+            {
+                // Finaliza a esteira atual; com o traço vazio, sai do modo
+                if (_beltDraft is not null) FinishBeltDraft();
+                else { _beltMode = false; InvalidateVisual(); }
+            }
+            else if (_placing is not null) CancelPlacement();
             else if (HitTest(world) is { } hit) { hit.Rotation = (hit.Rotation + 90) % 360; Changed?.Invoke(); InvalidateVisual(); }
             return;
         }
 
         if (!props.IsLeftButtonPressed && !props.IsMiddleButtonPressed) return;
+
+        if (_beltMode && props.IsLeftButtonPressed)
+        {
+            AddBeltDraftPoint(SnapBeltPoint(new Point(world.X / CellPx, world.Y / CellPx)));
+            InvalidateVisual();
+            return;
+        }
 
         if (_placing is not null && props.IsLeftButtonPressed)
         {
@@ -155,6 +296,7 @@ public class PlantCanvas : Control
         if (props.IsLeftButtonPressed && HitTest(world) is { } machine)
         {
             _selected = machine;
+            _selectedBelt = null;
             _draggingMachine = machine;
             _dragCellOffset = new Point(world.X / CellPx - machine.X, world.Y / CellPx - machine.Y);
             e.Pointer.Capture(this);
@@ -162,8 +304,18 @@ public class PlantCanvas : Control
             return;
         }
 
+        if (props.IsLeftButtonPressed &&
+            HitTestBelt(new Point(world.X / CellPx, world.Y / CellPx)) is { } belt)
+        {
+            _selectedBelt = belt;
+            _selected = null;
+            InvalidateVisual();
+            return;
+        }
+
         // Fundo vazio: pan (e deseleciona)
         _selected = null;
+        _selectedBelt = null;
         _isPanning = true;
         _dragStart = screen;
         _panAtDragStart = _pan;
@@ -193,7 +345,7 @@ public class PlantCanvas : Control
                 _panAtDragStart.Y + screen.Y - _dragStart.Y);
         }
 
-        if (_isPanning || _placing is not null)
+        if (_isPanning || _placing is not null || (_beltMode && _beltDraft is not null))
             InvalidateVisual();
     }
 
@@ -236,15 +388,27 @@ public class PlantCanvas : Control
                 Changed?.Invoke();
                 InvalidateVisual();
                 break;
+            case Key.Enter when _beltMode && _beltDraft is not null:
+                FinishBeltDraft();
+                break;
             case Key.Delete or Key.Back when _selected is not null:
                 _machines.Remove(_selected);
                 _selected = null;
                 Changed?.Invoke();
                 InvalidateVisual();
                 break;
+            case Key.Delete or Key.Back when _selectedBelt is not null:
+                _belts.Remove(_selectedBelt);
+                _selectedBelt = null;
+                Changed?.Invoke();
+                InvalidateVisual();
+                break;
             case Key.Escape:
                 _placing = null;
                 _selected = null;
+                _selectedBelt = null;
+                _beltMode = false;
+                _beltDraft = null;
                 InvalidateVisual();
                 break;
         }
@@ -262,10 +426,74 @@ public class PlantCanvas : Control
 
         DrawGrid(ctx);
 
+        foreach (var b in _belts)
+            DrawBelt(ctx, b, b == _selectedBelt);
+
         foreach (var m in _machines)
             DrawMachine(ctx, m, m == _selected);
 
         DrawGhost(ctx);
+        DrawBeltDraft(ctx);
+    }
+
+    private static void DrawBelt(DrawingContext ctx, Belt belt, bool selected)
+    {
+        var geo = BuildPolyline(belt.Points);
+        ctx.DrawGeometry(null, BeltBorderPen(selected), geo);
+        ctx.DrawGeometry(null, BeltInnerPen, geo);
+
+        // Setas de direção no meio de cada segmento com pelo menos 2m
+        for (int s = 0; s < belt.Points.Count - 1; s++)
+        {
+            var a = belt.Points[s];
+            var b = belt.Points[s + 1];
+            double len = Math.Abs(b.X - a.X) + Math.Abs(b.Y - a.Y);
+            if (len < 2) continue;
+
+            double dx = Math.Sign(b.X - a.X), dy = Math.Sign(b.Y - a.Y);
+            double mx = (a.X + b.X) / 2 * CellPx, my = (a.Y + b.Y) / 2 * CellPx;
+            double sz = CellPx * 0.34;
+
+            var arrow = new StreamGeometry();
+            using (var gc = arrow.Open())
+            {
+                gc.BeginFigure(new Point(mx + dx * sz, my + dy * sz), true);
+                gc.LineTo(new Point(mx - dx * sz + dy * sz, my - dy * sz + dx * sz));
+                gc.LineTo(new Point(mx - dx * sz - dy * sz, my - dy * sz - dx * sz));
+                gc.EndFigure(true);
+            }
+            ctx.DrawGeometry(BeltArrowBrush, null, arrow);
+        }
+    }
+
+    private void DrawBeltDraft(DrawingContext ctx)
+    {
+        if (!_beltMode || _beltDraft is null || _beltDraft.Count == 0) return;
+
+        var pts = new List<Point>(_beltDraft);
+        if (_mouseWorld is not null)
+        {
+            // Prévia até o mouse, com o mesmo L ortogonal do clique
+            var snapped = SnapBeltPoint(new Point(_mouseWorld.Value.X / CellPx, _mouseWorld.Value.Y / CellPx));
+            var last = pts[^1];
+            if (snapped.X != last.X && snapped.Y != last.Y)
+                pts.Add(new Point(snapped.X, last.Y));
+            if (snapped != last)
+                pts.Add(snapped);
+        }
+
+        if (pts.Count >= 2)
+            ctx.DrawGeometry(null, BeltDraftPen, BuildPolyline(pts));
+    }
+
+    private static StreamGeometry BuildPolyline(IReadOnlyList<Point> pointsMeters)
+    {
+        var geo = new StreamGeometry();
+        using var gc = geo.Open();
+        gc.BeginFigure(new Point(pointsMeters[0].X * CellPx, pointsMeters[0].Y * CellPx), false);
+        for (int i = 1; i < pointsMeters.Count; i++)
+            gc.LineTo(new Point(pointsMeters[i].X * CellPx, pointsMeters[i].Y * CellPx));
+        return geo;
     }
 
     private void DrawGrid(DrawingContext ctx)
@@ -313,10 +541,21 @@ public class PlantCanvas : Control
 
         DrawPorts(ctx, m);
 
-        // Nome + dimensões centralizados
+        // Nome + dimensões centralizados; máquinas pequenas (4×4) só o nome
+        bool small = Math.Min(m.W, m.H) < 6;
         var name = new FormattedText(m.Spec.Name,
             System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface("sans-serif", FontStyle.Normal, FontWeight.Bold), 15, Brushes.White);
+            new Typeface("sans-serif", FontStyle.Normal, FontWeight.Bold),
+            small ? 11 : 15, Brushes.White);
+
+        if (small)
+        {
+            ctx.DrawText(name, new Point(
+                rect.X + (rect.Width - name.Width) / 2,
+                rect.Y + (rect.Height - name.Height) / 2));
+            return;
+        }
+
         var dims = new FormattedText($"{m.Spec.Width} × {m.Spec.Height} m",
             System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface("sans-serif"), 11, new SolidColorBrush(Color.FromRgb(203, 213, 225)));
