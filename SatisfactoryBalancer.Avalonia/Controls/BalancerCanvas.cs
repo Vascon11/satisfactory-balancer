@@ -165,8 +165,20 @@ public class BalancerCanvas : Control
 
     private void DrawEdges(DrawingContext ctx)
     {
+        // Índice de cada loop (ordenado pela pista) para escalonar os trechos
+        // verticais e não sobrepor loops que saem da mesma coluna.
+        var loopIndex = new Dictionary<EdgePath, int>();
+        foreach (var e in _layout!.Edges.Where(e => e.IsLoopback).OrderBy(e => e.LoopLane))
+            loopIndex[e] = loopIndex.Count;
+
         foreach (var edge in _layout!.Edges)
         {
+            if (edge.IsLoopback)
+            {
+                DrawLoopbackEdge(ctx, edge, loopIndex[edge]);
+                continue;
+            }
+
             double cx1 = edge.X1 + (edge.X2 - edge.X1) * 0.45;
             double cx2 = edge.X1 + (edge.X2 - edge.X1) * 0.55;
 
@@ -180,9 +192,53 @@ public class BalancerCanvas : Control
                     new Point(edge.X2, edge.Y2));
             }
 
-            ctx.DrawGeometry(null, edge.IsLoopback ? LoopbackPen : EdgePen, geo);
+            ctx.DrawGeometry(null, EdgePen, geo);
             DrawArrow(ctx, new Point(cx2, edge.Y2), new Point(edge.X2, edge.Y2));
         }
+    }
+
+    /// <summary>
+    /// Desenha a esteira de retorno como na fábrica: sai do splitter, desce,
+    /// corre numa pista horizontal abaixo do diagrama e sobe de volta pro
+    /// merger frontal. Cantos arredondados, tracejada, com etiqueta "⟲ fluxo".
+    /// </summary>
+    private static void DrawLoopbackEdge(DrawingContext ctx, EdgePath edge, int index)
+    {
+        const double r = 8;
+        double stagger = 14 + index * 7;    // escalona loops da mesma coluna
+        double lane = edge.LoopLane;
+        double xDown = edge.X1 + stagger;   // desce à direita do splitter de origem
+        double xUp = edge.X2 - stagger;     // sobe à esquerda do merger de destino
+        double yIn = edge.Y2 + 8;           // entra um pouco abaixo da esteira principal
+
+        var geo = new StreamGeometry();
+        using (var gc = geo.Open())
+        {
+            gc.BeginFigure(new Point(edge.X1, edge.Y1), false);
+            gc.LineTo(new Point(xDown - r, edge.Y1));
+            gc.QuadraticBezierTo(new Point(xDown, edge.Y1), new Point(xDown, edge.Y1 + r));
+            gc.LineTo(new Point(xDown, lane - r));
+            gc.QuadraticBezierTo(new Point(xDown, lane), new Point(xDown - r, lane));
+            gc.LineTo(new Point(xUp + r, lane));
+            gc.QuadraticBezierTo(new Point(xUp, lane), new Point(xUp, lane - r));
+            gc.LineTo(new Point(xUp, yIn + r));
+            gc.QuadraticBezierTo(new Point(xUp, yIn), new Point(xUp + r, yIn));
+            gc.LineTo(new Point(edge.X2, yIn));
+        }
+
+        ctx.DrawGeometry(null, LoopbackPen, geo);
+        DrawArrow(ctx, new Point(xUp, yIn), new Point(edge.X2, yIn));
+
+        // Etiqueta "retorno 1/5" no meio da pista horizontal
+        var ft = new FormattedText(
+            $"retorno {edge.FlowLabel}",
+            System.Globalization.CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            new Typeface("monospace", FontStyle.Normal, FontWeight.Bold),
+            10,
+            new SolidColorBrush(Color.FromRgb(245, 158, 11)));
+
+        ctx.DrawText(ft, new Point((xDown + xUp - ft.Width) / 2, lane - ft.Height - 2));
     }
 
     private static void DrawArrow(DrawingContext ctx, Point from, Point to)

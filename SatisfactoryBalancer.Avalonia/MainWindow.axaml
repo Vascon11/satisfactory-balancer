@@ -93,7 +93,11 @@
                 <TextBlock Text="&#9679; " Foreground="#f97316" FontSize="13" VerticalAlignment="Center"/>
                 <TextBlock Text="Merger  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 <TextBlock Text="&#9679; " Foreground="#ef4444" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock Text="Sa&#237;da" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
+                <TextBlock Text="Sa&#237;da" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Line StartPoint="0,7" EndPoint="22,7" Stroke="#f59e0b" StrokeThickness="2"
+                      StrokeDashArray="2,1.5" VerticalAlignment="Center"/>
+                <TextBlock Text=" Esteira de retorno (loop &#8635; volta pro merger p/ dividir por 5, 7...)"
+                           Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
             </WrapPanel>
         </Border>
 

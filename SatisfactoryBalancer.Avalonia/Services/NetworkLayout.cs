@@ -8,10 +8,14 @@ public record NodePosition(
     string Id, string Label, string Color,
     double X, double Y, double Width, double Height);
 
+/// <summary>
+/// LoopLane: para arestas de loopback, a coordenada Y da "pista" horizontal
+/// abaixo do diagrama por onde a linha de retorno corre (roteamento ortogonal).
+/// </summary>
 public record EdgePath(
     string FromId, string ToId,
     double X1, double Y1, double X2, double Y2,
-    string FlowLabel, bool IsLoopback = false);
+    string FlowLabel, bool IsLoopback = false, double LoopLane = 0);
 
 public class NetworkLayoutResult
 {
@@ -113,8 +117,22 @@ public static class NetworkLayoutService
         .Select(e => e!)
         .ToList();
 
+        // Arestas de retorno correm em "pistas" horizontais abaixo do diagrama,
+        // cada uma na sua altura para não se sobreporem.
+        double laneY = nodeList.Max(nd => nd.Y) + NodeH + 34;
+        bool hasLoops = false;
+        for (int i = 0; i < edgeList.Count; i++)
+        {
+            if (!edgeList[i].IsLoopback) continue;
+            edgeList[i] = edgeList[i] with { LoopLane = laneY };
+            laneY += 18;
+            hasLoops = true;
+        }
+
         double svgW = PaddingX * 2 + (maxLevel + 1) * LevelGap + NodeW;
         double svgH = PaddingY * 2 + byLevel.Max(g => g.Count()) * NodeGap;
+        if (hasLoops)
+            svgH = Math.Max(svgH, laneY + PaddingY - 18);
 
         return new NetworkLayoutResult
         {
