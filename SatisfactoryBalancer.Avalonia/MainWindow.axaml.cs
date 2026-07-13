@@ -12,9 +12,20 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Generate();
+        PlantGrid.Changed += UpdatePlantStats;
+        UpdatePlantStats();
     }
 
     private void OnGerar(object? sender, RoutedEventArgs e) => Generate();
+
+    private void OnAddConstrutor(object? sender, RoutedEventArgs e) =>
+        PlantGrid.StartPlacement(Plant.MachineSpec.Construtor);
+
+    private void OnLimparPlanta(object? sender, RoutedEventArgs e) =>
+        PlantGrid.Clear();
+
+    private void UpdatePlantStats() =>
+        PlantStats.Text = $"{PlantGrid.MachineCount} máquina(s)";
 
     private void Generate()
     {

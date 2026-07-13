@@ -6,102 +6,156 @@
         Width="1100" Height="720"
         Background="#0f172a">
 
-    <DockPanel Margin="10">
+    <TabControl Margin="4" Background="#0f172a">
 
-        <Border DockPanel.Dock="Top"
-                Background="#1e293b" CornerRadius="10"
-                Padding="12,8" Margin="0,0,0,8">
-            <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+        <TabItem Header="&#9881; Balanceador" FontSize="14">
+            <DockPanel Margin="6">
 
-                <TextBlock Text="&#9881; Belt Balancer"
-                           FontWeight="Bold" FontSize="14"
-                           Foreground="#f1f5f9"
-                           VerticalAlignment="Center"
-                           Margin="0,0,20,0"/>
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="12,8" Margin="0,0,0,8">
+                    <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
 
-                <TextBlock Text="Entradas" Foreground="#94a3b8" FontSize="13"
-                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <NumericUpDown x:Name="InputSpinner"
-                               Value="4" Minimum="1" Maximum="64"
-                               Width="130" Height="44" FontSize="20"
-                               Foreground="#f1f5f9" Background="#0f172a"
-                               BorderBrush="#334155"
-                               VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="&#9881; Belt Balancer"
+                                   FontWeight="Bold" FontSize="14"
+                                   Foreground="#f1f5f9"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,20,0"/>
 
-                <TextBlock Text="&#8594;" Foreground="#64748b" FontSize="18"
-                           VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="Entradas" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <NumericUpDown x:Name="InputSpinner"
+                                       Value="4" Minimum="1" Maximum="64"
+                                       Width="130" Height="44" FontSize="20"
+                                       Foreground="#f1f5f9" Background="#0f172a"
+                                       BorderBrush="#334155"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                <TextBlock Text="Sa&#237;das" Foreground="#94a3b8" FontSize="13"
-                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <NumericUpDown x:Name="OutputSpinner"
-                               Value="3" Minimum="1" Maximum="64"
-                               Width="130" Height="44" FontSize="20"
-                               Foreground="#f1f5f9" Background="#0f172a"
-                               BorderBrush="#334155"
-                               VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBlock Text="&#8594;" Foreground="#64748b" FontSize="18"
+                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                <TextBlock Text="Fluxo in" Foreground="#94a3b8" FontSize="13"
-                           VerticalAlignment="Center" Margin="0,0,6,0"
-                           ToolTip.Tip="Fluxo de cada entrada, separado por v&#237;rgula (ex: 60, 90). Vazio = todas iguais."/>
-                <TextBox x:Name="FlowsBox"
-                         Watermark="ex: 60, 90"
-                         Width="150" Height="44" FontSize="14"
-                         Foreground="#f1f5f9" Background="#0f172a"
-                         BorderBrush="#334155"
-                         VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="Sa&#237;das" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <NumericUpDown x:Name="OutputSpinner"
+                                       Value="3" Minimum="1" Maximum="64"
+                                       Width="130" Height="44" FontSize="20"
+                                       Foreground="#f1f5f9" Background="#0f172a"
+                                       BorderBrush="#334155"
+                                       VerticalAlignment="Center" Margin="0,0,16,0"/>
 
-                <TextBlock Text="Fluxo out" Foreground="#94a3b8" FontSize="13"
-                           VerticalAlignment="Center" Margin="0,0,6,0"
-                           ToolTip.Tip="Fluxo desejado em cada sa&#237;da (ex: 100, 30, 20). A soma deve bater com as entradas. Vazio = todas iguais."/>
-                <TextBox x:Name="OutFlowsBox"
-                         Watermark="ex: 100, 30, 20"
-                         Width="150" Height="44" FontSize="14"
-                         Foreground="#f1f5f9" Background="#0f172a"
-                         BorderBrush="#334155"
-                         VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBlock Text="Fluxo in" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"
+                                   ToolTip.Tip="Fluxo de cada entrada, separado por v&#237;rgula (ex: 60, 90). Vazio = todas iguais."/>
+                        <TextBox x:Name="FlowsBox"
+                                 Watermark="ex: 60, 90"
+                                 Width="150" Height="44" FontSize="14"
+                                 Foreground="#f1f5f9" Background="#0f172a"
+                                 BorderBrush="#334155"
+                                 VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                <Button x:Name="GerarBtn" Content="Gerar"
-                        FontWeight="SemiBold" FontSize="14"
-                        Foreground="White" Background="#3b82f6"
-                        CornerRadius="8" Padding="18,8"
-                        VerticalAlignment="Center" Margin="0,0,20,0"
-                        Click="OnGerar"/>
+                        <TextBlock Text="Fluxo out" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"
+                                   ToolTip.Tip="Fluxo desejado em cada sa&#237;da (ex: 100, 30, 20). A soma deve bater com as entradas. Vazio = todas iguais."/>
+                        <TextBox x:Name="OutFlowsBox"
+                                 Watermark="ex: 100, 30, 20"
+                                 Width="150" Height="44" FontSize="14"
+                                 Foreground="#f1f5f9" Background="#0f172a"
+                                 BorderBrush="#334155"
+                                 VerticalAlignment="Center" Margin="0,0,16,0"/>
 
-                <TextBlock x:Name="StatsText"
-                           Foreground="#94a3b8" FontSize="12"
-                           VerticalAlignment="Center"
-                           FontFamily="monospace"/>
+                        <Button x:Name="GerarBtn" Content="Gerar"
+                                FontWeight="SemiBold" FontSize="14"
+                                Foreground="White" Background="#3b82f6"
+                                CornerRadius="8" Padding="18,8"
+                                VerticalAlignment="Center" Margin="0,0,20,0"
+                                Click="OnGerar"/>
 
-            </WrapPanel>
-        </Border>
+                        <TextBlock x:Name="StatsText"
+                                   Foreground="#94a3b8" FontSize="12"
+                                   VerticalAlignment="Center"
+                                   FontFamily="monospace"/>
 
-        <Border x:Name="ErrorBorder" DockPanel.Dock="Top"
-                Background="#450a0a" CornerRadius="8"
-                Padding="12,7" Margin="0,0,0,8"
-                IsVisible="False">
-            <TextBlock x:Name="ErrorText" Foreground="#fca5a5" FontSize="13"/>
-        </Border>
+                    </WrapPanel>
+                </Border>
 
-        <Border DockPanel.Dock="Top"
-                Background="#1e293b" CornerRadius="8"
-                Padding="10,6" Margin="0,0,0,8">
-            <WrapPanel Orientation="Horizontal">
-                <TextBlock Text="&#9679; " Foreground="#22c55e" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock Text="Entrada  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock Text="&#9679; " Foreground="#3b82f6" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock Text="Splitter  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock Text="&#9679; " Foreground="#f97316" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock Text="Merger  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock Text="&#9679; " Foreground="#ef4444" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock Text="Sa&#237;da" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <Line StartPoint="0,7" EndPoint="22,7" Stroke="#f59e0b" StrokeThickness="2"
-                      StrokeDashArray="2,1.5" VerticalAlignment="Center"/>
-                <TextBlock Text=" Esteira de retorno (loop &#8635; volta pro merger p/ dividir por 5, 7...)"
-                           Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
-            </WrapPanel>
-        </Border>
+                <Border x:Name="ErrorBorder" DockPanel.Dock="Top"
+                        Background="#450a0a" CornerRadius="8"
+                        Padding="12,7" Margin="0,0,0,8"
+                        IsVisible="False">
+                    <TextBlock x:Name="ErrorText" Foreground="#fca5a5" FontSize="13"/>
+                </Border>
 
-        <controls:BalancerCanvas x:Name="GraphCanvas"/>
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="8"
+                        Padding="10,6" Margin="0,0,0,8">
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="&#9679; " Foreground="#22c55e" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Entrada  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="&#9679; " Foreground="#3b82f6" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Splitter  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="&#9679; " Foreground="#f97316" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Merger  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="&#9679; " Foreground="#ef4444" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Sa&#237;da" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Line StartPoint="0,7" EndPoint="22,7" Stroke="#f59e0b" StrokeThickness="2"
+                              StrokeDashArray="2,1.5" VerticalAlignment="Center"/>
+                        <TextBlock Text=" Esteira de retorno (loop &#8635; volta pro merger p/ dividir por 5, 7...)"
+                                   Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
+                    </WrapPanel>
+                </Border>
 
-    </DockPanel>
+                <controls:BalancerCanvas x:Name="GraphCanvas"/>
+
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="&#127981; Planta" FontSize="14">
+            <DockPanel Margin="6">
+
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="12,8" Margin="0,0,0,8">
+                    <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+
+                        <TextBlock Text="&#127981; Planta da F&#225;brica"
+                                   FontWeight="Bold" FontSize="14"
+                                   Foreground="#f1f5f9"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,20,0"/>
+
+                        <Button Content="+ Construtor (8&#215;10m)"
+                                FontWeight="SemiBold" FontSize="13"
+                                Foreground="White" Background="#3b82f6"
+                                CornerRadius="8" Padding="14,7"
+                                VerticalAlignment="Center" Margin="0,0,10,0"
+                                Click="OnAddConstrutor"/>
+
+                        <Button Content="Limpar"
+                                FontSize="13"
+                                Foreground="#f1f5f9" Background="#334155"
+                                CornerRadius="8" Padding="14,7"
+                                VerticalAlignment="Center" Margin="0,0,16,0"
+                                Click="OnLimparPlanta"/>
+
+                        <TextBlock x:Name="PlantStats"
+                                   Foreground="#94a3b8" FontSize="12"
+                                   VerticalAlignment="Center"
+                                   FontFamily="monospace"/>
+
+                    </WrapPanel>
+                </Border>
+
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="8"
+                        Padding="10,6" Margin="0,0,0,8">
+                    <TextBlock Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"
+                               Text="1 quadrado = 1m &#8226; clique posiciona &#8226; arraste move &#8226; R gira &#8226; Del apaga &#8226; bot&#227;o direito gira/cancela &#8226; roda = zoom &#8226; &#9679; verde = entrada &#8226; &#9679; vermelho = sa&#237;da"/>
+                </Border>
+
+                <controls:PlantCanvas x:Name="PlantGrid"/>
+
+            </DockPanel>
+        </TabItem>
+
+    </TabControl>
 </Window>
