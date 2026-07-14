@@ -20,33 +20,32 @@ public class BalancerGeneratorTests
     }
 
     [Theory]
-    [InlineData(3, 5)]  // o caso que motivou o loopback
     [InlineData(1, 5)]
     [InlineData(1, 7)]
-    [InlineData(2, 5)]
-    [InlineData(5, 3)]
-    [InlineData(5, 7)]
-    public void Generate_CasosComFatorPrimoMaiorQue3_RedeValida(int inputs, int outputs)
+    [InlineData(3, 5)]
+    public void Generate_FatorPrimoMaiorQue3_LancaSugerindoManifold(int inputs, int outputs)
     {
-        var network = BalancerGenerator.Generate(inputs, outputs);
-        var result = FlowValidator.Validate(network, FlowFraction.One);
-        Assert.True(result.IsValid, result.Message);
+        // Sem esteira de retorno, dividir por 5/7 é impossível no clássico
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            BalancerGenerator.Generate(inputs, outputs));
+
+        Assert.Contains("Manifold", ex.Message);
     }
 
-    [Fact]
-    public void Generate_3Para5_CadaSaidaRecebe3Quintos()
+    [Theory]
+    [InlineData(1, 5)]
+    [InlineData(3, 5)]
+    public void GenerateManifold_CobreOsCasosQueOClassicoNaoFecha(int inputs, int outputs)
     {
-        var network = BalancerGenerator.Generate(3, 5);
+        // O manifold resolve N→5 igual: cada tap consome total/5
+        var network = BalancerGenerator.GenerateManifold(inputs, outputs, null, null);
 
-        var outputs = network.Nodes.OfType<OutputTerminal>().ToList();
-        Assert.Equal(5, outputs.Count);
+        var outFlows = network.Nodes.OfType<OutputTerminal>()
+            .Select(t => network.Edges.Single(e => e.To == t.Id).Flow)
+            .ToList();
 
-        var expected = new FlowFraction(3, 5);
-        foreach (var output in outputs)
-        {
-            var received = network.Edges.Single(e => e.To == output.Id).Flow;
-            Assert.Equal(expected, received);
-        }
+        Assert.Equal(outputs, outFlows.Count);
+        Assert.Single(outFlows.Distinct()); // todas as saídas iguais
     }
 
     [Fact]
@@ -87,21 +86,15 @@ public class BalancerGeneratorTests
     }
 
     [Fact]
-    public void Generate_FluxosDesiguaisComPrimoMaiorQue3_RedeValida()
+    public void Generate_FluxosDesiguaisComPrimoMaiorQue3_LancaSugerindoManifold()
     {
-        // 3 entradas desiguais → 5 saídas: combina loopback + distribuição justa
+        // 3 entradas desiguais → 5 saídas: precisa dividir por 5, sem retorno não dá
         var flows = new List<FlowFraction> { new(30, 1), new(45, 1), new(75, 1) };
-        var network = BalancerGenerator.Generate(3, 5, flows);
 
-        var result = FlowValidator.Validate(network, flows);
-        Assert.True(result.IsValid, result.Message);
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            BalancerGenerator.Generate(3, 5, flows));
 
-        var expected = new FlowFraction(30, 1); // 150/5
-        foreach (var output in network.Nodes.OfType<OutputTerminal>())
-        {
-            var received = network.Edges.Single(e => e.To == output.Id).Flow;
-            Assert.Equal(expected, received);
-        }
+        Assert.Contains("Manifold", ex.Message);
     }
 
     [Fact]

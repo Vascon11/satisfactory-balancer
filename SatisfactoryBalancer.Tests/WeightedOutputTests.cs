@@ -23,9 +23,9 @@ public class WeightedOutputTests
     [Fact]
     public void Generate_EntradasIguaisSaidasPonderadas()
     {
-        // 2×75 = 150 → saídas 100, 30, 20 (pesos 10:3:2, W=15)
+        // 2×75 = 150 → saídas 100, 25, 25 (pesos 4:1:1, W=6 = 2×3)
         var inFlows = new List<FlowFraction> { new(75, 1), new(75, 1) };
-        var outFlows = new List<FlowFraction> { new(100, 1), new(30, 1), new(20, 1) };
+        var outFlows = new List<FlowFraction> { new(100, 1), new(25, 1), new(25, 1) };
 
         var network = BalancerGenerator.Generate(2, 3, inFlows, outFlows);
 
@@ -37,9 +37,9 @@ public class WeightedOutputTests
     [Fact]
     public void Generate_EntradasDesiguaisSaidasPonderadas()
     {
-        // 60 + 90 = 150 → saídas 100, 30, 20
+        // 60 + 90 = 150 → saídas 100, 25, 25
         var inFlows = new List<FlowFraction> { new(60, 1), new(90, 1) };
-        var outFlows = new List<FlowFraction> { new(100, 1), new(30, 1), new(20, 1) };
+        var outFlows = new List<FlowFraction> { new(100, 1), new(25, 1), new(25, 1) };
 
         var network = BalancerGenerator.Generate(2, 3, inFlows, outFlows);
 
@@ -49,20 +49,16 @@ public class WeightedOutputTests
     }
 
     [Fact]
-    public void Generate_PesosExigemLoopback()
+    public void Generate_PesosSemForma2e3_LancaSugerindoManifold()
     {
-        // 1×70 → saídas 50, 20 (pesos 5:2, W=7 → split com loopback)
-        var inFlows = new List<FlowFraction> { new(70, 1) };
-        var outFlows = new List<FlowFraction> { new(50, 1), new(20, 1) };
+        // 1×70 → saídas 50, 20 (pesos 5:2, W=7): sem esteira de retorno não
+        // dá pra dividir por 7 no modo clássico
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            BalancerGenerator.Generate(1, 2,
+                [new FlowFraction(70, 1)],
+                [new FlowFraction(50, 1), new(20, 1)]));
 
-        var network = BalancerGenerator.Generate(1, 2, inFlows, outFlows);
-
-        var result = FlowValidator.Validate(network, inFlows, outFlows);
-        Assert.True(result.IsValid, result.Message);
-        AssertOutputs(network, outFlows);
-
-        // W=7 não é 2^a×3^b, então o split precisa do merger frontal de loopback
-        Assert.Contains(network.Edges, e => e.IsLoopback);
+        Assert.Contains("Manifold", ex.Message);
     }
 
     [Fact]

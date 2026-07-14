@@ -26,6 +26,13 @@ public record FlowFraction
         return new FlowFraction(a.Numerator * (lcm / a.Denominator) + b.Numerator * (lcm / b.Denominator), lcm);
     }
 
+    /// <summary>Subtração; o resultado não pode ficar negativo (fluxo físico).</summary>
+    public static FlowFraction operator -(FlowFraction a, FlowFraction b)
+    {
+        var lcm = Lcm(a.Denominator, b.Denominator);
+        return new FlowFraction(a.Numerator * (lcm / a.Denominator) - b.Numerator * (lcm / b.Denominator), lcm);
+    }
+
     public static FlowFraction operator *(FlowFraction a, int scalar) => new(a.Numerator * scalar, a.Denominator);
 
     public double ToDouble() => (double)Numerator / Denominator;
