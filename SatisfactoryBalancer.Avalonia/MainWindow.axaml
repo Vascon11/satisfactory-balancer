@@ -63,6 +63,34 @@
                                  BorderBrush="#334155"
                                  VerticalAlignment="Center" Margin="0,0,16,0"/>
 
+                        <TextBlock Text="Divisor" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"
+                                   ToolTip.Tip="Cl&#225;ssico: balanceamento exato s&#243; com divisores 1&#8594;2/1&#8594;3. Manifold: pistas paralelas com um tap (divisor comum) por sa&#237;da &#8212; aceita QUALQUER itens/min, pois o consumo das m&#225;quinas segura a taxa (backpressure)."/>
+                        <ComboBox x:Name="ModeCombo" SelectedIndex="0"
+                                  Width="200" Height="44" FontSize="13"
+                                  Foreground="#f1f5f9" Background="#0f172a"
+                                  BorderBrush="#334155"
+                                  VerticalAlignment="Center" Margin="0,0,12,0">
+                            <ComboBoxItem Content="Cl&#225;ssico (1&#8594;2, 1&#8594;3)"/>
+                            <ComboBoxItem Content="Manifold &#8212; consumo"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Esteira" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,6,0"
+                                   ToolTip.Tip="Capacidade da esteira usada na constru&#231;&#227;o (itens/min, medidas da wiki). Trechos do diagrama acima da capacidade ficam vermelhos."/>
+                        <ComboBox x:Name="BeltCombo" SelectedIndex="4"
+                                  Width="150" Height="44" FontSize="13"
+                                  Foreground="#f1f5f9" Background="#0f172a"
+                                  BorderBrush="#334155"
+                                  VerticalAlignment="Center" Margin="0,0,16,0">
+                            <ComboBoxItem Content="Mk.1 &#8212; 60"/>
+                            <ComboBoxItem Content="Mk.2 &#8212; 120"/>
+                            <ComboBoxItem Content="Mk.3 &#8212; 270"/>
+                            <ComboBoxItem Content="Mk.4 &#8212; 480"/>
+                            <ComboBoxItem Content="Mk.5 &#8212; 780"/>
+                            <ComboBoxItem Content="Mk.6 &#8212; 1200"/>
+                        </ComboBox>
+
                         <Button x:Name="GerarBtn" Content="Gerar"
                                 FontWeight="SemiBold" FontSize="14"
                                 Foreground="White" Background="#3b82f6"
@@ -96,11 +124,11 @@
                         <TextBlock Text="&#9679; " Foreground="#f97316" FontSize="13" VerticalAlignment="Center"/>
                         <TextBlock Text="Merger  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <TextBlock Text="&#9679; " Foreground="#ef4444" FontSize="13" VerticalAlignment="Center"/>
-                        <TextBlock Text="Sa&#237;da" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                        <Line StartPoint="0,7" EndPoint="22,7" Stroke="#f59e0b" StrokeThickness="2"
-                              StrokeDashArray="2,1.5" VerticalAlignment="Center"/>
-                        <TextBlock Text=" Esteira de retorno (loop &#8635; volta pro merger p/ dividir por 5, 7...)"
-                                   Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
+                        <TextBlock Text="Sa&#237;da  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="&#9679; " Foreground="#14b8a6" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Divisor comum 1&#8594;2 no manifold: uma perna alimenta a sa&#237;da (consome X), a outra segue na pista  " Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Line StartPoint="0,7" EndPoint="22,7" Stroke="#ef4444" StrokeThickness="2.5" VerticalAlignment="Center"/>
+                        <TextBlock Text=" Trecho acima da capacidade da esteira escolhida" Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"/>
                     </WrapPanel>
                 </Border>
 
@@ -123,27 +151,6 @@
                                    VerticalAlignment="Center"
                                    Margin="0,0,20,0"/>
 
-                        <Button Content="+ Construtor (8&#215;10m)"
-                                FontWeight="SemiBold" FontSize="13"
-                                Foreground="White" Background="#3b82f6"
-                                CornerRadius="8" Padding="14,7"
-                                VerticalAlignment="Center" Margin="0,0,10,0"
-                                Click="OnAddConstrutor"/>
-
-                        <Button Content="+ Divisor (4&#215;4m)"
-                                FontWeight="SemiBold" FontSize="13"
-                                Foreground="White" Background="#3b82f6"
-                                CornerRadius="8" Padding="14,7"
-                                VerticalAlignment="Center" Margin="0,0,10,0"
-                                Click="OnAddDivisor"/>
-
-                        <Button Content="+ Jun&#231;&#227;o (4&#215;4m)"
-                                FontWeight="SemiBold" FontSize="13"
-                                Foreground="White" Background="#3b82f6"
-                                CornerRadius="8" Padding="14,7"
-                                VerticalAlignment="Center" Margin="0,0,10,0"
-                                Click="OnAddJuncao"/>
-
                         <Button Content="&#128739; Esteira"
                                 FontWeight="SemiBold" FontSize="13"
                                 Foreground="White" Background="#16a34a"
@@ -155,8 +162,24 @@
                                 FontSize="13"
                                 Foreground="#f1f5f9" Background="#334155"
                                 CornerRadius="8" Padding="14,7"
-                                VerticalAlignment="Center" Margin="0,0,16,0"
+                                VerticalAlignment="Center" Margin="0,0,10,0"
                                 Click="OnLimparPlanta"/>
+
+                        <Button Content="&#128190; Exportar"
+                                FontSize="13"
+                                Foreground="#f1f5f9" Background="#334155"
+                                CornerRadius="8" Padding="14,7"
+                                VerticalAlignment="Center" Margin="0,0,10,0"
+                                ToolTip.Tip="Salva o desenho num arquivo .json para compartilhar ou guardar (a planta j&#225; tem autosave autom&#225;tico)."
+                                Click="OnExportarPlanta"/>
+
+                        <Button Content="&#128194; Importar"
+                                FontSize="13"
+                                Foreground="#f1f5f9" Background="#334155"
+                                CornerRadius="8" Padding="14,7"
+                                VerticalAlignment="Center" Margin="0,0,16,0"
+                                ToolTip.Tip="Abre um .json exportado, substituindo o desenho atual (Ctrl+Z desfaz)."
+                                Click="OnImportarPlanta"/>
 
                         <TextBlock x:Name="PlantStats"
                                    Foreground="#94a3b8" FontSize="12"
@@ -170,7 +193,17 @@
                         Background="#1e293b" CornerRadius="8"
                         Padding="10,6" Margin="0,0,0,8">
                     <TextBlock Foreground="#94a3b8" FontSize="11" VerticalAlignment="Center"
-                               Text="1 quadrado = 1m &#8226; clique posiciona &#8226; arraste move &#8226; R gira &#8226; Del apaga &#8226; roda = zoom &#8226; &#9679; verde = entrada &#8226; &#9679; vermelho = sa&#237;da &#8226; Esteira: clique nos pontos &#8212; clicar numa porta (anel &#226;mbar) conecta e finaliza; bot&#227;o direito tamb&#233;m finaliza, Esc cancela"/>
+                               Text="1 quadrado = 1m &#8226; clique posiciona &#8226; arraste move &#8226; arraste no vazio seleciona v&#225;rias &#8226; bot&#227;o direito arrasta o mapa &#8226; R/clique direito gira &#8226; Del apaga &#8226; roda = zoom &#8226; Ctrl+clique adiciona/tira &#8226; Ctrl+C/V/X copia/cola/recorta &#8226; Ctrl+Z/Y desfaz/refaz &#8226; Ctrl+A tudo &#8226; Esteira: clicar numa porta (anel &#226;mbar) conecta e finaliza"/>
+                </Border>
+
+                <!-- Barra lateral de peças: preenchida no code-behind a
+                     partir de MachineSpec.Catalogo -->
+                <Border DockPanel.Dock="Left"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="8" Margin="0,0,8,0" Width="180">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="PartsPanel"/>
+                    </ScrollViewer>
                 </Border>
 
                 <controls:PlantCanvas x:Name="PlantGrid"/>
