@@ -48,9 +48,17 @@ public class BalancerCanvas : Control
         ClipToBounds = true;
     }
 
-    public void SetNetwork(BalancerNetwork? network, double beltCapacity = double.MaxValue)
+    public void SetNetwork(BalancerNetwork? network, double beltCapacity = double.MaxValue) =>
+        SetLayout(network != null ? NetworkLayoutService.Compute(network, beltCapacity) : null);
+
+    /// <summary>
+    /// Desenha um layout já pronto (pan/zoom/render abaixo são genéricos em cima de
+    /// NodePosition/EdgePath — reaproveitado pelo diagrama da aba Produção, que usa
+    /// ProductionLayoutService em vez de NetworkLayoutService).
+    /// </summary>
+    public void SetLayout(NetworkLayoutResult? layout)
     {
-        _layout = network != null ? NetworkLayoutService.Compute(network, beltCapacity) : null;
+        _layout = layout;
         ResetView();
         InvalidateVisual();
     }

@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Domain/Data/satisfactory-data.json" LogicalName="SatisfactoryBalancer.Domain.Data.satisfactory-data.json" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SatisfactoryBalancer.Avalonia.RecipePickerWindow"
+        Title="Buscar receita"
+        Width="560" Height="620"
+        Background="#0f172a"
+        WindowStartupLocation="CenterOwner">
+
+    <DockPanel Margin="14">
+
+        <TextBlock DockPanel.Dock="Top" Text="&#128269; Buscar receita"
+                   FontWeight="Bold" FontSize="16" Foreground="#f1f5f9"
+                   Margin="0,0,0,10"/>
+
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top"
+                 PlaceholderText="ex: Lingote de Ferro"
+                 Height="40" FontSize="14"
+                 Foreground="#f1f5f9" Background="#1e293b" BorderBrush="#334155"
+                 Margin="0,0,0,8"/>
+
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <CheckBox x:Name="NomeCheck" Content="Nome da receita" IsChecked="True"
+                      Foreground="#94a3b8" Margin="0,0,16,0"/>
+            <CheckBox x:Name="IngredientesCheck" Content="Ingredientes" IsChecked="True"
+                      Foreground="#94a3b8" Margin="0,0,16,0"/>
+            <CheckBox x:Name="ProdutosCheck" Content="Produtos" IsChecked="True"
+                      Foreground="#94a3b8"/>
+        </WrapPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Cancelar" Click="OnCancelar"
+                    Background="#334155" Foreground="#f1f5f9"
+                    CornerRadius="8" Padding="14,7" Margin="0,0,8,0"/>
+            <Button x:Name="EscolherBtn" Content="Escolher" Click="OnEscolher"
+                    Background="#3b82f6" Foreground="White"
+                    CornerRadius="8" Padding="14,7" IsEnabled="False"/>
+        </StackPanel>
+
+        <TextBlock x:Name="ResultCountText" DockPanel.Dock="Bottom"
+                   Foreground="#64748b" FontSize="11" Margin="0,6,0,0"/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ListBox x:Name="ResultsList" Background="Transparent"/>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>

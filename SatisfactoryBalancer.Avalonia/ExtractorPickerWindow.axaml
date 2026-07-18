@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SatisfactoryBalancer.Avalonia.ExtractorPickerWindow"
+        Title="Adicionar extrator"
+        Width="480" Height="560"
+        Background="#0f172a"
+        WindowStartupLocation="CenterOwner">
+
+    <DockPanel Margin="14">
+
+        <TextBlock DockPanel.Dock="Top" Text="&#9935; Adicionar extrator"
+                   FontWeight="Bold" FontSize="16" Foreground="#f1f5f9"
+                   Margin="0,0,0,10"/>
+
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top"
+                 PlaceholderText="ex: Minério de Ferro"
+                 Height="40" FontSize="14"
+                 Foreground="#f1f5f9" Background="#1e293b" BorderBrush="#334155"
+                 Margin="0,0,0,10"/>
+
+        <Border DockPanel.Dock="Bottom"
+                Background="#1e293b" CornerRadius="10" Padding="12"
+                Margin="0,10,0,0">
+            <StackPanel>
+                <WrapPanel Margin="0,0,0,8">
+                    <TextBlock Text="Tier" Foreground="#94a3b8" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="TierCombo" Width="150" Height="34" FontSize="12"
+                              Foreground="#f1f5f9" Background="#0f172a" BorderBrush="#334155"
+                              Margin="0,0,16,0"/>
+                    <TextBlock Text="Pureza" Foreground="#94a3b8" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="PurityCombo" SelectedIndex="1"
+                              Width="110" Height="34" FontSize="12"
+                              Foreground="#f1f5f9" Background="#0f172a" BorderBrush="#334155">
+                        <ComboBoxItem Content="Impuro ×0,5"/>
+                        <ComboBoxItem Content="Normal ×1"/>
+                        <ComboBoxItem Content="Puro ×2"/>
+                    </ComboBox>
+                </WrapPanel>
+
+                <TextBlock x:Name="RateText" Foreground="#4ade80" FontSize="13"
+                           FontFamily="monospace" Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancelar" Click="OnCancelar"
+                            Background="#334155" Foreground="#f1f5f9"
+                            CornerRadius="8" Padding="14,7" Margin="0,0,8,0"/>
+                    <Button x:Name="EscolherBtn" Content="Adicionar" Click="OnEscolher"
+                            Background="#3b82f6" Foreground="White"
+                            CornerRadius="8" Padding="14,7" IsEnabled="False"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ListBox x:Name="ResultsList" Background="Transparent"/>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>

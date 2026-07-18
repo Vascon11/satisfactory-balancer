@@ -6,7 +6,7 @@
         Width="1100" Height="720"
         Background="#0f172a">
 
-    <TabControl Margin="4" Background="#0f172a">
+    <TabControl x:Name="MainTabs" Margin="4" Background="#0f172a">
 
         <TabItem Header="&#9881; Balanceador" FontSize="14">
             <DockPanel Margin="6">
@@ -45,9 +45,9 @@
 
                         <TextBlock Text="Fluxo in" Foreground="#94a3b8" FontSize="13"
                                    VerticalAlignment="Center" Margin="0,0,6,0"
-                                   ToolTip.Tip="Fluxo de cada entrada, separado por v&#237;rgula (ex: 60, 90). Vazio = todas iguais."/>
+                                   ToolTip.Tip="Fluxo de cada entrada, separado por v&#237;rgula (ex: 60, 90). Decimais com ponto ou, separando com ';', com v&#237;rgula (ex: 7,5; 15). Vazio = todas iguais."/>
                         <TextBox x:Name="FlowsBox"
-                                 Watermark="ex: 60, 90"
+                                 PlaceholderText="ex: 60, 90 ou 7,5; 15"
                                  Width="150" Height="44" FontSize="14"
                                  Foreground="#f1f5f9" Background="#0f172a"
                                  BorderBrush="#334155"
@@ -55,9 +55,9 @@
 
                         <TextBlock Text="Fluxo out" Foreground="#94a3b8" FontSize="13"
                                    VerticalAlignment="Center" Margin="0,0,6,0"
-                                   ToolTip.Tip="Fluxo desejado em cada sa&#237;da (ex: 100, 30, 20). A soma deve bater com as entradas. Vazio = todas iguais."/>
+                                   ToolTip.Tip="Fluxo desejado em cada sa&#237;da (ex: 100, 30, 20). Decimais com ponto ou, separando com ';', com v&#237;rgula (ex: 489,06; 60). A soma deve bater com as entradas. Vazio = todas iguais."/>
                         <TextBox x:Name="OutFlowsBox"
-                                 Watermark="ex: 100, 30, 20"
+                                 PlaceholderText="ex: 100, 30, 20 ou 489,06; 60"
                                  Width="150" Height="44" FontSize="14"
                                  Foreground="#f1f5f9" Background="#0f172a"
                                  BorderBrush="#334155"
@@ -207,6 +207,170 @@
                 </Border>
 
                 <controls:PlantCanvas x:Name="PlantGrid"/>
+
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="&#129518; Produ&#231;&#227;o" FontSize="14">
+            <DockPanel Margin="6">
+
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Modo" Foreground="#94a3b8" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <RadioButton x:Name="ModoAutomaticoRadio" Content="Autom&#225;tico"
+                                     GroupName="ModoProducao" IsChecked="True"
+                                     Foreground="#f1f5f9" FontSize="13"
+                                     VerticalAlignment="Center" Margin="0,0,16,0"
+                                     IsCheckedChanged="OnModoChanged"
+                                     ToolTip.Tip="Digita um item alvo e uma taxa; o solver monta a &#225;rvore inteira sozinho."/>
+                        <RadioButton x:Name="ModoManualRadio" Content="Manual"
+                                     GroupName="ModoProducao"
+                                     Foreground="#f1f5f9" FontSize="13"
+                                     VerticalAlignment="Center"
+                                     IsCheckedChanged="OnModoChanged"
+                                     ToolTip.Tip="Canvas livre: clique com o bot&#227;o direito pra adicionar receita/extrator e ligue as portas na m&#227;o."/>
+                    </StackPanel>
+                </Border>
+
+                <Grid>
+
+                <DockPanel x:Name="AutomaticoContent">
+
+                <Border DockPanel.Dock="Top"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <WrapPanel VerticalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,8">
+
+                            <TextBlock Text="&#129518; Cadeia de Produ&#231;&#227;o"
+                                       FontWeight="Bold" FontSize="14"
+                                       Foreground="#f1f5f9"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,20,0"/>
+
+                            <Button Content="+ Adicionar alvo"
+                                    FontSize="13" Foreground="#f1f5f9" Background="#334155"
+                                    CornerRadius="8" Padding="12,7"
+                                    VerticalAlignment="Center" Margin="0,0,12,0"
+                                    Click="OnAdicionarAlvo"/>
+
+                            <Button x:Name="CalcularBtn" Content="Calcular"
+                                    FontWeight="SemiBold" FontSize="14"
+                                    Foreground="White" Background="#3b82f6"
+                                    CornerRadius="8" Padding="18,8"
+                                    VerticalAlignment="Center" Margin="0,0,20,0"
+                                    Click="OnCalcularProducao"/>
+
+                            <TextBlock Text="Extrator" Foreground="#94a3b8" FontSize="13"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"
+                                       ToolTip.Tip="Tier da Mineradora usada pra calcular quantos extratores de minério a planta gerada vai ter. Óleo e água só têm 1 opção no dataset."/>
+                            <ComboBox x:Name="MinerTierCombo" SelectedIndex="2"
+                                      Width="90" Height="40" FontSize="13"
+                                      Foreground="#f1f5f9" Background="#0f172a"
+                                      BorderBrush="#334155"
+                                      VerticalAlignment="Center" Margin="0,0,12,0">
+                                <ComboBoxItem Content="Mk.1"/>
+                                <ComboBoxItem Content="Mk.2"/>
+                                <ComboBoxItem Content="Mk.3"/>
+                            </ComboBox>
+
+                            <Button x:Name="GerarPlantaBtn" Content="&#127981; Gerar planta"
+                                    FontSize="13" Foreground="#f1f5f9" Background="#334155"
+                                    CornerRadius="8" Padding="14,7"
+                                    VerticalAlignment="Center" Margin="0,0,20,0"
+                                    ToolTip.Tip="Coloca as máquinas calculadas (produção + extratores) na aba Planta, num grid simples sem esteira roteada. Substitui o desenho atual da Planta (Ctrl+Z desfaz)."
+                                    Click="OnGerarPlanta"/>
+
+                            <TextBlock x:Name="ProductionStatsText"
+                                       Foreground="#94a3b8" FontSize="12"
+                                       VerticalAlignment="Center"
+                                       FontFamily="monospace"/>
+
+                        </WrapPanel>
+
+                        <!-- Linhas de item-alvo + taxa: preenchidas no code-behind
+                             (começa com 1 linha, "+ Adicionar alvo" acrescenta mais) -->
+                        <StackPanel x:Name="TargetsPanel"/>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="ProductionErrorBorder" DockPanel.Dock="Top"
+                        Background="#450a0a" CornerRadius="8"
+                        Padding="12,7" Margin="0,0,0,8"
+                        IsVisible="False">
+                    <TextBlock x:Name="ProductionErrorText" Foreground="#fca5a5" FontSize="13"/>
+                </Border>
+
+                <!-- Passos de fabricação, editáveis (overclock / somersloop) -->
+                <Border DockPanel.Dock="Left"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="10" Margin="0,0,8,0" Width="280">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top"
+                                   Text="PASSOS (overclock / somersloop)" FontSize="10" FontWeight="Bold"
+                                   Foreground="#94a3b8" Margin="2,0,0,8"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ProductionStepsPanel"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Receitas alternativas, subprodutos e matéria-prima -->
+                <Border DockPanel.Dock="Right"
+                        Background="#1e293b" CornerRadius="10"
+                        Padding="10" Margin="8,0,0,0" Width="260">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Recalcular"
+                                FontSize="13" Foreground="#f1f5f9" Background="#334155"
+                                CornerRadius="8" Padding="14,7" Margin="0,8,0,0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Click="OnRecalcularProducao"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SidePanel"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <controls:BalancerCanvas x:Name="ProductionGraphCanvas"/>
+
+                </DockPanel>
+
+                <DockPanel x:Name="ManualContent" IsVisible="False">
+
+                    <Border DockPanel.Dock="Top"
+                            Background="#1e293b" CornerRadius="10"
+                            Padding="12,8" Margin="0,0,0,8">
+                        <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock Text="&#9878; Modo Manual" FontWeight="Bold" FontSize="14"
+                                       Foreground="#f1f5f9" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <TextBlock Foreground="#94a3b8" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0"
+                                       Text="Bot&#227;o direito no vazio adiciona receita/extrator &#8226; arraste uma porta at&#233; outra pra ligar &#8226; clique + Del apaga &#8226; roda = zoom"/>
+                            <Button Content="Limpar" FontSize="13" Foreground="#f1f5f9" Background="#334155"
+                                    CornerRadius="8" Padding="14,7" Click="OnLimparManual"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <Border DockPanel.Dock="Left"
+                            Background="#1e293b" CornerRadius="10"
+                            Padding="10" Margin="0,0,8,0" Width="260">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top"
+                                       Text="RESUMO DO PROJETO" FontSize="10" FontWeight="Bold"
+                                       Foreground="#94a3b8" Margin="2,0,0,8"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="ManualSummaryPanel"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                    <controls:ManualProductionCanvas x:Name="ManualCanvas"/>
+
+                </DockPanel>
+
+                </Grid>
 
             </DockPanel>
         </TabItem>
