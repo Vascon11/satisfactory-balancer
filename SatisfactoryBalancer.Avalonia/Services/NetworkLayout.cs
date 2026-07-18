@@ -8,10 +8,14 @@ public record NodePosition(
     string Id, string Label, string Color,
     double X, double Y, double Width, double Height);
 
+/// <summary>
+/// ShowLabel: desenha FlowLabel sobre a aresta (portas do tap de manifold).
+/// Overloaded: o fluxo do trecho excede a capacidade da esteira escolhida.
+/// </summary>
 public record EdgePath(
     string FromId, string ToId,
     double X1, double Y1, double X2, double Y2,
-    string FlowLabel);
+    string FlowLabel, bool ShowLabel = false, bool Overloaded = false);
 
 public class NetworkLayoutResult
 {
@@ -32,7 +36,7 @@ public static class NetworkLayoutService
     private const double PaddingY = 30;
     private const int MaxNodes = 120;
 
-    public static NetworkLayoutResult Compute(BalancerNetwork network)
+    public static NetworkLayoutResult Compute(BalancerNetwork network, double beltCapacity = double.MaxValue)
     {
         if (network.TotalNodes > MaxNodes)
             return new NetworkLayoutResult { IsTooLarge = true };
@@ -94,6 +98,8 @@ public static class NetworkLayoutService
         }).ToList();
 
         // 5. Build EdgePath list (bezier curves)
+        var nodeById = network.Nodes.ToDictionary(n => n.Id.Value);
+
         var edgeList = network.Edges.Select(e =>
         {
             if (!positions.ContainsKey(e.From.Value) || !positions.ContainsKey(e.To.Value))
@@ -107,7 +113,20 @@ public static class NetworkLayoutService
             double x2 = tx;
             double y2 = ty + NodeH / 2;
 
-            return new EdgePath(e.From.Value, e.To.Value, x1, y1, x2, y2, e.Flow.ToString());
+            // Portas do tap de manifold ganham etiqueta na aresta:
+            // porta 0 = consumo da saída, porta 1 = o que segue na pista
+            var label = e.Flow.ToString();
+            var showLabel = false;
+            if (nodeById[e.From.Value] is ManifoldTap)
+            {
+                label = e.FromPort == 0
+                    ? $"consome {e.Flow.ToDouble():0.##}"
+                    : $"segue · {e.Flow.ToDouble():0.##}";
+                showLabel = true;
+            }
+
+            return new EdgePath(e.From.Value, e.To.Value, x1, y1, x2, y2, label, showLabel,
+                Overloaded: e.Flow.ToDouble() > beltCapacity + 1e-9);
         })
         .Where(e => e != null)
         .Select(e => e!)
@@ -130,7 +149,9 @@ public static class NetworkLayoutService
         var levels = new Dictionary<string, int>();
         var inDegree = network.Nodes.ToDictionary(n => n.Id.Value, _ => 0);
 
-        foreach (var e in network.Edges)
+        var dagEdges = network.Edges.ToList();
+
+        foreach (var e in dagEdges)
             if (inDegree.ContainsKey(e.To.Value))
                 inDegree[e.To.Value]++;
 
@@ -140,7 +161,7 @@ public static class NetworkLayoutService
         while (queue.Count > 0)
         {
             var id = queue.Dequeue();
-            foreach (var e in network.Edges.Where(e => e.From.Value == id))
+            foreach (var e in dagEdges.Where(e => e.From.Value == id))
             {
                 int newLevel = (levels.TryGetValue(id, out var l) ? l : 0) + 1;
                 if (!levels.TryGetValue(e.To.Value, out var cur) || newLevel > cur)
@@ -163,6 +184,7 @@ public static class NetworkLayoutService
     {
         InputTerminal t  => (t.Id.Value.Split('_')[0], "#22c55e"),  // green
         OutputTerminal t => (t.Id.Value.Split('_')[0], "#ef4444"),  // red
+        ManifoldTap      => ("Split1→2", "#14b8a6"),                    // teal
         Splitter s       => (s.Label, "#3b82f6"),                    // blue
         Merger m         => (m.Label, "#f97316"),                    // orange
         _                => (node.Label, "#6b7280")

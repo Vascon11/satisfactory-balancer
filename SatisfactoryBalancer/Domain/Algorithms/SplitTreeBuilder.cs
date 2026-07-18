@@ -19,7 +19,9 @@ public static class SplitTreeBuilder
         int parts)
     {
         if (!LcmExpander.IsPowerOf2And3(parts))
-            throw new ArgumentException($"splitFactor={parts} não é decomponível em 2^a × 3^b. O algoritmo FindMinimalK deve garantir isso antes de chamar Build.");
+            throw new ArgumentException(
+                $"splitFactor={parts} não é decomponível em 2^a × 3^b. " +
+                "Quem chama deve validar antes (FindMinimalK/IsPowerOf2And3).");
 
         if (parts == 1)
             return [(sourceId, sourcePort)];

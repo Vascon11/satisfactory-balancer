@@ -17,7 +17,9 @@ public static class LcmExpander
             var k = lcm * t;
             if (IsPowerOf2And3(k / n)) return k;
         }
-        throw new InvalidOperationException($"Não foi possível encontrar K válido para {n}→{m}");
+        throw new InvalidOperationException(
+            $"{n}→{m} não fecha usando só divisores 1→2/1→3 (sem esteira de retorno). " +
+            "Use o modo Manifold (consumo) ou ajuste as contagens.");
     }
 
     /// <summary>

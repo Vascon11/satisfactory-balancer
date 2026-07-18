@@ -27,12 +27,17 @@ public class BalancerCanvas : Control
     private static readonly IPen EdgePen =
         new Pen(new SolidColorBrush(Color.FromRgb(148, 163, 184)), 1.5);
 
+    // Trecho carregando mais que a capacidade da esteira escolhida
+    private static readonly IPen OverloadPen =
+        new Pen(new SolidColorBrush(Color.FromRgb(239, 68, 68)), 2.5);
+
     private static readonly Dictionary<string, IBrush> NodeBrushes = new()
     {
         ["green"]  = new SolidColorBrush(Color.FromRgb(34,  197, 94)),
         ["blue"]   = new SolidColorBrush(Color.FromRgb(59,  130, 246)),
         ["orange"] = new SolidColorBrush(Color.FromRgb(249, 115, 22)),
         ["red"]    = new SolidColorBrush(Color.FromRgb(239, 68,  68)),
+        ["teal"]   = new SolidColorBrush(Color.FromRgb(20,  184, 166)),
         ["gray"]   = new SolidColorBrush(Color.FromRgb(107, 114, 128)),
     };
 
@@ -43,9 +48,17 @@ public class BalancerCanvas : Control
         ClipToBounds = true;
     }
 
-    public void SetNetwork(BalancerNetwork? network)
+    public void SetNetwork(BalancerNetwork? network, double beltCapacity = double.MaxValue) =>
+        SetLayout(network != null ? NetworkLayoutService.Compute(network, beltCapacity) : null);
+
+    /// <summary>
+    /// Desenha um layout já pronto (pan/zoom/render abaixo são genéricos em cima de
+    /// NodePosition/EdgePath — reaproveitado pelo diagrama da aba Produção, que usa
+    /// ProductionLayoutService em vez de NetworkLayoutService).
+    /// </summary>
+    public void SetLayout(NetworkLayoutResult? layout)
     {
-        _layout = network != null ? NetworkLayoutService.Compute(network) : null;
+        _layout = layout;
         ResetView();
         InvalidateVisual();
     }
@@ -173,8 +186,24 @@ public class BalancerCanvas : Control
                     new Point(edge.X2, edge.Y2));
             }
 
-            ctx.DrawGeometry(null, EdgePen, geo);
+            ctx.DrawGeometry(null, edge.Overloaded ? OverloadPen : EdgePen, geo);
             DrawArrow(ctx, new Point(cx2, edge.Y2), new Point(edge.X2, edge.Y2));
+
+            // Etiqueta das portas do Smart Splitter (prioridade × overflow)
+            if (edge.ShowLabel)
+            {
+                var ft = new FormattedText(
+                    edge.FlowLabel,
+                    System.Globalization.CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight,
+                    new Typeface("monospace", FontStyle.Normal, FontWeight.Bold),
+                    10,
+                    new SolidColorBrush(Color.FromRgb(192, 132, 252)));
+
+                ctx.DrawText(ft, new Point(
+                    (edge.X1 + edge.X2 - ft.Width) / 2,
+                    (edge.Y1 + edge.Y2) / 2 - ft.Height - 3));
+            }
         }
     }
 
@@ -208,6 +237,7 @@ public class BalancerCanvas : Control
                 "#3b82f6" => "blue",
                 "#f97316" => "orange",
                 "#ef4444" => "red",
+                "#14b8a6" => "teal",
                 _         => "gray"
             }, NodeBrushes["gray"]);
 

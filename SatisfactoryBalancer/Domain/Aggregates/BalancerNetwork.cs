@@ -15,6 +15,7 @@ public class BalancerNetwork
 
     public int SplitterCount => _nodes.Count(n => n is Splitter);
     public int MergerCount => _nodes.Count(n => n is Merger);
+    public int ManifoldTapCount => _nodes.Count(n => n is ManifoldTap);
     public int TotalNodes => _nodes.Count;
 
     public BalancerNetwork(int inputs, int outputs)
