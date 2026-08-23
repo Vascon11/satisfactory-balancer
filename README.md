@@ -146,8 +146,8 @@ O diagrama da aba Produção reaproveita o mesmo componente de desenho (pan/zoom
 
 | Plataforma | Arquivo |
 |---|---|
-| Windows 10 / 11 | [SatisfactoryBalancer.exe](https://github.com/Vascon11/satisfactory-balancer/releases/download/v1.3.0/SatisfactoryBalancer.exe) |
-| Linux (x64) | [SatisfactoryBalancer-linux](https://github.com/Vascon11/satisfactory-balancer/releases/download/v1.3.0/SatisfactoryBalancer-linux) |
+| Windows 10 / 11 | [SatisfactoryBalancer.exe](https://github.com/Vascon11/satisfactory-balancer/releases/download/v1.5.0/SatisfactoryBalancer.exe) |
+| Linux (x64) | [SatisfactoryBalancer-linux](https://github.com/Vascon11/satisfactory-balancer/releases/download/v1.5.0/SatisfactoryBalancer-linux) |
 
 ## Instalação
 
