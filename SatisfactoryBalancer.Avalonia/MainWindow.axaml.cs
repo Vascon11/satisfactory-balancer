@@ -152,6 +152,11 @@ public partial class MainWindow : Window
         }
     }
 
+    private const string RepositorioUrl = "https://github.com/Vascon11/satisfactory-balancer";
+
+    private void OnGitHubLink(object? sender, RoutedEventArgs e)
+        => _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(new Uri(RepositorioUrl));
+
     private void OnGerar(object? sender, RoutedEventArgs e) => Generate();
 
     /// <summary>
